@@ -1,0 +1,1235 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard · Quejas de Calidad</title>
+    <link rel="icon" href="imagenes/logo_blanco.ico" type="image/x-icon">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+
+    <style>
+        /* ═══════════════════════════════════════════════
+           TOKENS DE DISEÑO
+        ═══════════════════════════════════════════════ */
+        :root {
+            --bg: #0d0f14;
+            --bg-card: #13161e;
+            --bg-table: #10121a;
+            --border: #22263a;
+            --border-lite: #1c2030;
+            --accent: #e8ff47;
+            --accent2: #47c4ff;
+            --accent3: #ff6b6b;
+            --text: #e8eaf2;
+            --text-muted: #6b7094;
+            --font-head: 'Syne', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+            --font-mono: 'DM Mono', monospace;
+            --radius: 10px;
+            --radius-lg: 16px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+            /* Textura de ruido sutil */
+            body::before {
+                content: '';
+                position: fixed;
+                inset: 0;
+                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
+                pointer-events: none;
+                z-index: 0;
+            }
+
+        /* ─── Layout ─── */
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 0 24px 64px;
+        }
+
+        /* ─── Header ─── */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 28px 0 24px;
+            border-bottom: 1px solid var(--border);
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent);
+            animation: pulse 2.4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: .5;
+                transform: scale(.7);
+            }
+        }
+
+        .brand-title {
+            font-family: var(--font-head);
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: .02em;
+        }
+
+            .brand-title span {
+                color: var(--accent);
+            }
+
+        .header-meta {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: right;
+        }
+
+        /* ─── Banner fecha ─── */
+        .date-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 20px;
+            margin: 24px 0;
+            background: linear-gradient(90deg,rgba(232,255,71,.06) 0%,transparent 100%);
+            border: 1px solid rgba(232,255,71,.18);
+            border-radius: var(--radius);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--accent);
+        }
+
+        /* ─── Títulos de sección ─── */
+        .section-title {
+            font-family: var(--font-head);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+            .section-title::after {
+                content: '';
+                flex: 1;
+                height: 1px;
+                background: var(--border);
+            }
+
+        /* ─── Cards grid ─── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color .2s, transform .2s;
+        }
+
+            .card:hover {
+                border-color: var(--border-lite);
+                transform: translateY(-2px);
+            }
+
+            .card::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                height: 2px;
+                border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            }
+
+        .card--day::before {
+            background: var(--accent);
+        }
+
+        .card--week::before {
+            background: var(--accent2);
+        }
+
+        .card--annual::before {
+            background: linear-gradient(90deg,var(--accent2),var(--accent));
+        }
+
+        .card-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .card-value {
+            font-family: var(--font-head);
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+
+        .card-sub {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+            .card-row strong {
+                color: var(--text);
+                font-weight: 500;
+            }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 16px;
+            font-family: var(--font-mono);
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .badge--up {
+            background: rgba(255,107,107,.15);
+            color: var(--accent3);
+        }
+
+        .badge--down {
+            background: rgba(71,196,255,.12);
+            color: var(--accent2);
+        }
+
+        .badge--neu {
+            background: rgba(255,255,255,.06);
+            color: var(--text-muted);
+        }
+
+        /* ─── Tabla ─── */
+        .table-wrapper {
+            background: var(--bg-table);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-left {
+            font-family: var(--font-head);
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .count-chip {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 2px 8px;
+            background: rgba(232,255,71,.1);
+            color: var(--accent);
+            border-radius: 20px;
+            border: 1px solid rgba(232,255,71,.2);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,.04);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 7px 12px;
+        }
+
+            .search-box input {
+                background: transparent;
+                border: none;
+                outline: none;
+                color: var(--text);
+                font-family: var(--font-body);
+                font-size: 13px;
+                width: 180px;
+            }
+
+                .search-box input::placeholder {
+                    color: var(--text-muted);
+                }
+
+        .table-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        thead th {
+            padding: 11px 14px;
+            text-align: left;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            background: var(--bg-card);
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            cursor: pointer;
+            user-select: none;
+        }
+
+            thead th:hover {
+                color: var(--text);
+            }
+
+            thead th .si::after {
+                content: '⇅';
+                opacity: .4;
+                font-size: 9px;
+                margin-left: 4px;
+            }
+
+            thead th.sort-asc .si::after {
+                content: '▲';
+                opacity: 1;
+            }
+
+            thead th.sort-desc .si::after {
+                content: '▼';
+                opacity: 1;
+            }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-lite);
+            transition: background .15s;
+        }
+
+            tbody tr:last-child {
+                border-bottom: none;
+            }
+
+            tbody tr:hover {
+                background: rgba(255,255,255,.025);
+            }
+
+        tbody td {
+            padding: 10px 14px;
+            font-size: 13px;
+            white-space: nowrap;
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+            tbody td:first-child {
+                font-family: var(--font-mono);
+                font-size: 11px;
+                color: var(--accent);
+            }
+
+        .cell-num {
+            font-family: var(--font-mono);
+            text-align: right;
+        }
+
+        .empty-row td {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 48px 0;
+            font-size: 13px;
+        }
+
+        /* ─── Loader ─── */
+        #loader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            padding: 64px 0;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loader-text {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ─── Error ─── */
+        #error-box {
+            display: none;
+            background: rgba(255,107,107,.08);
+            border: 1px solid rgba(255,107,107,.25);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            color: var(--accent3);
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        /* ─── Paginación ─── */
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .pagination-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .page-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-muted);
+            padding: 5px 12px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+            .page-btn:hover, .page-btn.active {
+                background: rgba(232,255,71,.1);
+                border-color: rgba(232,255,71,.3);
+                color: var(--accent);
+            }
+
+            .page-btn:disabled {
+                opacity: .3;
+                cursor: default;
+                pointer-events: none;
+            }
+
+        @media(max-width:768px) {
+            .page-wrapper {
+                padding: 0 12px 48px;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-box input {
+                width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="page-wrapper">
+
+        <!-- ─── HEADER ─── -->
+        <header class="top-bar">
+            <div class="brand">                
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="brand-dot"></div>
+                    <h1 class="brand-title">Quejas <span>(Cajas rechazadas)</span></h1>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <div class="header-meta">
+                    <div>Dashboard de control de rechazos</div>
+                    <div id="lastUpdate">—</div>
+                </div>
+                <img src="imagenes/logoblanco.png"
+                     alt="Logo"
+                     style="height: 40px; width: auto; object-fit: contain;" />
+            </div>
+        </header>
+
+        <!-- ─── BANNER FECHA ─── -->
+        <div class="date-banner" id="dateBanner">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span id="bannerText">Mostrando datos del día anterior — cargando…</span>
+        </div>
+
+        <!--<div class="date-banner" id="dateBanner">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <span id="btnEmbarques" style="cursor: pointer;">Mostrar rechazos por fecha de embarque</span>
+        </div>-->
+
+        <!-- ─── ERROR ─── -->
+        <div id="error-box"></div>
+
+        <!-- ─── LOADER ─── -->
+        <div id="loader">
+            <div class="spinner"></div>
+            <p class="loader-text">Consultando el servidor…</p>
+        </div>
+
+        <!-- ─── CONTENIDO PRINCIPAL ─── -->
+        <div id="main-content" style="display:none">
+
+            <!-- ══════════ TOTALES POR DÍA ══════════ -->
+            <p class="section-title">Comparativo por día anterior y semana actual</p>
+            <div class="cards-grid">
+                <div class="card card--day">
+                    <div class="card-label">Total del día anterior</div>
+                    <div class="card-value" id="valDiaActual">—</div>
+                    <div class="card-sub">
+                        <div class="card-row">
+                            <span>Mismo día sem. anterior</span>
+                            <strong id="valDiaSemAnterior">—</strong>
+                        </div>
+                        <div class="card-row">
+                            <span>Diferencia</span>
+                            <strong id="valDiaDif">—</strong>
+                        </div>
+                        <div class="card-row">
+                            <span>Variación</span>
+                            <span id="badgeDia" class="badge">—</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card--week">
+                    <div class="card-label">Semana actual</div>
+                    <div class="card-value" id="valSemActual">—</div>
+                    <div class="card-sub">
+                        <div class="card-row">
+                            <span>Semana anterior</span>
+                            <strong id="valSemAnterior">—</strong>
+                        </div>
+                        <div class="card-row">
+                            <span>Diferencia</span>
+                            <strong id="valSemDif">—</strong>
+                        </div>
+                        <div class="card-row">
+                            <span>Variación</span>
+                            <span id="badgeSem" class="badge">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══════════ TOTALES POR SEMANA ══════════ -->
+            <!--<p class="section-title">Comparativo semanal</p>
+    <div class="cards-grid">
+
+    </div>-->
+            <!-- ══════════ COMPARATIVO ANUAL ══════════ -->
+            <!--p class="section-title">Comparativo anual — misma semana</p>
+    <div class="cards-grid">
+        <div class="card card--annual">
+            <div class="card-label">Semana actual · año en curso</div>
+            <div class="card-value" id="valAnualActual">—</div>
+            <div class="card-sub">
+                <div class="card-row">
+                    <span>Misma semana año anterior</span>
+                    <strong id="valAnualAnterior">—</strong>
+                </div>
+                <div class="card-row">
+                    <span>Diferencia</span>
+                    <strong id="valAnualDif">—</strong>
+                </div>
+                <div class="card-row">
+                    <span>Variación</span>
+                    <span id="badgeAnual" class="badge">—</span>
+                </div>
+            </div>
+        </div>
+    </div --!>
+
+    <!-- ══════════ TABLA ══════════ -->
+            <p class="section-title">Listado de rechazos</p>
+
+            <div class="table-wrapper">
+                <div class="table-toolbar">
+                    <div class="toolbar-left">
+                        Registros del día
+                        <span class="count-chip" id="totalRows">0</span>
+                    </div>
+                    <div class="search-box">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                             stroke="#6b7094" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                        </svg>
+                        <input type="text" id="searchInput"
+                               placeholder="Buscar en tabla…"
+                               oninput="filtrarTabla(this.value)" />
+                    </div>
+                </div>
+
+                <div class="table-scroll">
+                    <table id="quejasTable">
+                        <thead><tr id="thead-row"></tr></thead>
+                        <tbody id="tbody"></tbody>
+                    </table>
+                </div>
+
+                <div class="pagination">
+                    <span id="paginaInfo">Página 1 de 1</span>
+                    <div class="pagination-btns">
+                        <button class="page-btn" id="btnPrev"
+                                onclick="cambiarPagina(-1)">
+                            ← Anterior
+                        </button>
+                        <button class="page-btn" id="btnNext"
+                                onclick="cambiarPagina(1)">
+                            Siguiente →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        <br/>
+            <!-- ══════════ GRÁFICA COMPARATIVO ANUAL POR SEMANA ══════════ -->
+            <p class="section-title">Cajas rechazadas por semana — año actual vs año anterior</p>
+
+            <div class="table-wrapper" style="padding: 24px;">
+
+                <!-- Leyenda personalizada -->
+                <div id="chart-legend" style="
+                    display: flex; gap: 24px; margin-bottom: 20px;
+                    font-size: 12px; color: var(--text-muted);
+                    font-family: var(--font-mono);"></div>
+
+                    <!-- Canvas de la gráfica -->
+                    <div style="position: relative; width: 100%; height: 340px;">
+                        <canvas id="grafica-semanas"></canvas>
+                    </div>
+
+                </div>
+
+        </div><!-- /main-content -->
+    </div><!-- /page-wrapper -->
+    <!-- ═══════════════════════════════════
+         JAVASCRIPT
+    ═══════════════════════════════════ -->
+    <script>/* ──────────────────────────────────────────────
+   CONFIGURACIÓN GLOBAL
+────────────────────────────────────────────── */
+// ⚙ Ajusta la ruta al handler si es necesario
+const HANDLER_URL   = 'QuejasHandler.ashx';
+const ROWS_PER_PAGE = 20;
+
+// Definición de columnas (key = nombre del campo en el JSON)
+const COLUMNS = [
+  { key:'folio_queja',         label:'Folio' },
+  { key:'producto',            label:'Producto' },
+  { key:'cajas_rechazadas',    label:'Cajas',   num:true },
+  { key:'causas_rechazo',      label:'Causa' },
+  { key:'observacion_rechazo', label:'Observación' },
+  { key:'area',                label:'Área' },
+  { key:'rancho',              label:'Tabla' },
+  { key:'variedad_producto',   label:'Variedad' },
+  { key:'cliente',             label:'Cliente' },
+  { key:'sucursal',            label:'Sucursal' },
+  { key:'transporte',          label:'Transporte' },
+  { key:'problema',            label:'Problema' },
+  { key:'pedido',              label:'Pedido' },
+  { key:'tipo',                label:'Tipo' },
+  { key:'cedis_vendedor',      label:'CEDIS/Vendedor' },
+];
+
+// Estado de tabla
+let allRows      = [];
+let filteredRows = [];
+let currentPage  = 1;
+let sortCol      = null;
+let sortDir      = 'asc';
+
+/* ──────────────────────────────────────────────
+   INICIALIZACIÓN
+────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', () => {
+  actualizarReloj();
+  cargarDatos();
+});
+
+/* ──────────────────────────────────────────────
+   CARGA DE DATOS VÍA FETCH
+────────────────────────────────────────────── */
+async function cargarDatos() {
+    try {
+        const resp = await fetch(HANDLER_URL, { method: 'POST', cache: 'no-store', body: new URLSearchParams({ embarque: '0' }) });
+
+    if (!resp.ok)
+      throw new Error(`HTTP ${resp.status} — ${resp.statusText}`);
+
+    const data = await resp.json();
+
+    if (data.error)
+      throw new Error(data.mensaje || 'Error desconocido en el servidor');
+
+    // Ocultar loader y mostrar contenido
+    document.getElementById('loader').style.display       = 'none';
+    document.getElementById('main-content').style.display = 'block';
+
+    // Poblar secciones
+    renderTotalesDia(data.totalesDia);
+    renderTotalesSemana(data.totalesSemana);
+    renderComparativoAnual(data.comparativoAnual);
+    renderGraficaSemanas(data.comparativoSemanas);
+    renderTabla(data.listado);
+    actualizarBanner(data.listado);
+
+  } catch (err) {
+    document.getElementById('loader').style.display = 'none';
+    mostrarError('No se pudieron cargar los datos: ' + err.message);
+  }
+}
+
+async function cargarDatosEmbarque() {
+    try {
+        const resp = await fetch(HANDLER_URL, { method: 'POST', cache: 'no-store', body: new URLSearchParams({ embarque: '1' }) });
+
+        if (!resp.ok)
+            throw new Error(`HTTP ${resp.status} — ${resp.statusText}`);
+
+        const data = await resp.json();
+
+        if (data.error)
+            throw new Error(data.mensaje || 'Error desconocido en el servidor');
+
+        // Ocultar loader y mostrar contenido
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+
+        // Poblar secciones
+        renderTotalesDia(data.totalesDia);
+        renderTotalesSemana(data.totalesSemana);
+        renderComparativoAnual(data.comparativoAnual);
+        renderTabla(data.listado);
+        actualizarBanner(data.listado);
+
+    } catch (err) {
+        document.getElementById('loader').style.display = 'none';
+        mostrarError('No se pudieron cargar los datos: ' + err.message);
+    }
+}
+
+/* ──────────────────────────────────────────────
+   RENDER: TOTALES POR DÍA
+────────────────────────────────────────────── */
+function renderTotalesDia(arr) {
+  if (!arr || !arr.length) return;
+  const r   = arr[0];
+  const act = r.total_dia_actual         ?? 0;
+  const ant = r.total_dia_semana_anterior?? 0;
+  const dif = r.diferencia               ?? Math.abs(act - ant);
+
+  setText('valDiaActual',      fmtNum(act));
+  setText('valDiaSemAnterior', fmtNum(ant));
+  setText('valDiaDif',         fmtNum(dif));
+  renderBadge('badgeDia', act, ant, r.porcentaje_diferencia);
+}
+
+/* ──────────────────────────────────────────────
+   RENDER: TOTALES POR SEMANA
+────────────────────────────────────────────── */
+function renderTotalesSemana(arr) {
+  if (!arr || !arr.length) return;
+  const r   = arr[0];
+  const act = r.total_semana_actual    ?? 0;
+  const ant = r.total_semana_anterior  ?? 0;
+  const dif = r.diferencia             ?? Math.abs(act - ant);
+
+  setText('valSemActual',   fmtNum(act));
+  setText('valSemAnterior', fmtNum(ant));
+  setText('valSemDif',      fmtNum(dif));
+  renderBadge('badgeSem', act, ant, r.porcentaje_diferencia);
+}
+
+/* ──────────────────────────────────────────────
+   RENDER: COMPARATIVO ANUAL
+────────────────────────────────────────────── */
+function renderComparativoAnual(arr) {
+  if (!arr || !arr.length) return;
+  const r   = arr[0];
+  const act = r.total_semana_anio_actual    ?? r.total_semana_año_actual    ?? 0;
+  const ant = r.total_semana_anio_anterior  ?? r.total_semana_año_anterior  ?? 0;
+  const dif = r.diferencia                  ?? Math.abs(act - ant);
+
+  setText('valAnualActual',   fmtNum(act));
+  setText('valAnualAnterior', fmtNum(ant));
+  setText('valAnualDif',      fmtNum(dif));
+  renderBadge('badgeAnual', act, ant, r.porcentaje_diferencia);
+}
+
+/* ──────────────────────────────────────────────
+   RENDER: TABLA DINÁMICA
+────────────────────────────────────────────── */
+function renderTabla(data) {
+  allRows      = data || [];
+  filteredRows = [...allRows];
+  currentPage  = 1;
+
+  // Generar cabeceras con botón de ordenamiento
+  const thead = document.getElementById('thead-row');
+  thead.innerHTML = COLUMNS.map((col, i) =>
+    `<th data-idx="${i}" onclick="ordenar(${i})">
+       ${col.label}<span class="si"></span>
+     </th>`
+  ).join('');
+
+  actualizarTabla();
+}
+
+function actualizarTabla() {
+  const tbody = document.getElementById('tbody');
+  const start = (currentPage - 1) * ROWS_PER_PAGE;
+  const page  = filteredRows.slice(start, start + ROWS_PER_PAGE);
+
+  document.getElementById('totalRows').textContent = filteredRows.length;
+
+  if (!page.length) {
+    tbody.innerHTML =
+      `<tr class="empty-row">
+         <td colspan="${COLUMNS.length}">Sin registros para mostrar</td>
+       </tr>`;
+  } else {
+    tbody.innerHTML = page.map(row =>
+      '<tr>' +
+      COLUMNS.map(col => {
+        const val = row[col.key] ?? '';
+        return `<td class="${col.num ? 'cell-num' : ''}"
+                    title="${escHtml(String(val))}">
+                  ${escHtml(String(val))}
+                </td>`;
+      }).join('') +
+      '</tr>'
+    ).join('');
+  }
+
+  actualizarPaginacion();
+}
+
+/* ──────────────────────────────────────────────
+   BÚSQUEDA / FILTRO
+────────────────────────────────────────────── */
+function filtrarTabla(q) {
+  const term = q.toLowerCase().trim();
+  filteredRows = term
+    ? allRows.filter(row =>
+        COLUMNS.some(col =>
+          String(row[col.key] ?? '').toLowerCase().includes(term)
+        )
+      )
+    : [...allRows];
+  currentPage = 1;
+  actualizarTabla();
+}
+
+/* ──────────────────────────────────────────────
+   ORDENAMIENTO DE COLUMNAS
+────────────────────────────────────────────── */
+function ordenar(idx) {
+  const col = COLUMNS[idx].key;
+
+  if (sortCol === col) {
+    sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    sortCol = col;
+    sortDir = 'asc';
+  }
+
+  filteredRows.sort((a, b) => {
+    const va = a[col] ?? '';
+    const vb = b[col] ?? '';
+    const n  = parseFloat(va) - parseFloat(vb);
+    if (!isNaN(n)) return sortDir === 'asc' ? n : -n;
+    const cmp = String(va).localeCompare(String(vb), 'es');
+    return sortDir === 'asc' ? cmp : -cmp;
+  });
+
+  // Actualizar clases visuales en cabeceras
+  document.querySelectorAll('thead th').forEach((th, i) => {
+    th.classList.remove('sort-asc', 'sort-desc');
+    if (i === idx)
+      th.classList.add(sortDir === 'asc' ? 'sort-asc' : 'sort-desc');
+  });
+
+  currentPage = 1;
+  actualizarTabla();
+}
+
+/* ──────────────────────────────────────────────
+   PAGINACIÓN
+────────────────────────────────────────────── */
+function actualizarPaginacion() {
+  const totalPages = Math.max(1, Math.ceil(filteredRows.length / ROWS_PER_PAGE));
+  document.getElementById('paginaInfo').textContent =
+    `Página ${currentPage} de ${totalPages}`;
+  document.getElementById('btnPrev').disabled = currentPage <= 1;
+  document.getElementById('btnNext').disabled = currentPage >= totalPages;
+}
+
+function cambiarPagina(delta) {
+  currentPage += delta;
+  actualizarTabla();
+  document.querySelector('.table-wrapper')
+    .scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ──────────────────────────────────────────────
+   HELPERS DE FORMATO Y UI
+────────────────────────────────────────────── */
+/** Número con separadores de miles (locale México) */
+function fmtNum(n) {
+  if (n === null || n === undefined) return '—';
+  return Number(n).toLocaleString('es-MX');
+}
+
+/** Porcentaje con signo */
+function fmtPct(p) {
+  if (p === null || p === undefined) return null;
+  const v = parseFloat(p);
+  return (v >= 0 ? '+' : '') + v.toFixed(1) + ' %';
+}
+
+/** Badge de tendencia (verde/rojo/neutro) */
+function renderBadge(id, actual, anterior, pct) {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  if (pct === null || pct === undefined) {
+    el.className   = 'badge badge--neu';
+    el.textContent = 'N/D';
+    return;
+  }
+
+  const p     = parseFloat(pct);
+  const label = fmtPct(pct);
+  const arrow = p > 0 ? '↑' : p < 0 ? '↓' : '→';
+
+  el.className   = `badge ${p > 0 ? 'badge--up' : p < 0 ? 'badge--down' : 'badge--neu'}`;
+  el.textContent = `${arrow} ${label}`;
+}
+
+/** Actualiza el banner con la fecha del día anterior */
+function actualizarBanner(listado) {
+  const ayer = new Date();
+  ayer.setDate(ayer.getDate() - 1);
+  const fechaStr = ayer.toLocaleDateString('es-MX', {
+    weekday:'long', year:'numeric', month:'long', day:'numeric'
+  });
+  const count = (listado || []).length;
+  document.getElementById('bannerText').textContent =
+    `Datos del ${fechaStr} — ${fmtNum(count)} registro${count !== 1 ? 's' : ''}`;
+}
+
+/** Asigna textContent de forma segura */
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+/** Escapa caracteres HTML para evitar XSS */
+function escHtml(s) {
+  return s
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+/** Muestra el bloque de error */
+function mostrarError(msg) {
+  const box = document.getElementById('error-box');
+  box.style.display = 'block';
+  box.textContent   = '⚠ ' + msg;
+}
+
+/** Actualiza el reloj en el header cada segundo */
+function actualizarReloj() {
+  const el = document.getElementById('lastUpdate');
+  function tick() {
+    el.textContent = new Date().toLocaleString('es-MX', {
+      hour:'2-digit', minute:'2-digit', second:'2-digit'
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+
+document.getElementById("btnEmbarques").addEventListener("click", () => {
+    cargarDatosEmbarque();
+});
+
+        /* ──────────────────────────────────────────────────────────────
+           GRÁFICA: COMPARATIVO ANUAL POR SEMANA
+           Se llama con los datos del handler. También contiene datos de
+           ejemplo para prueba directa sin backend.
+        ────────────────────────────────────────────────────────────── */
+
+        /**
+         * Renderiza la gráfica de líneas con Chart.js.
+         * @param {Array} datos  Array de objetos con:
+         *   { semana, anio_actual, anio_anterior }
+         */
+        function renderGraficaSemanas(datos) {
+            const canvas = document.getElementById('grafica-semanas');
+            if (!canvas || !datos || !datos.length) return;
+
+            // Etiquetas de semana en el eje X
+            const labels = datos.map(d => 'Sem ' + d.semana);
+            const dataActual = datos.map(d => d.anio_actual ?? null);
+            const dataAnterior = datos.map(d => d.anio_anterior ?? null);
+
+            // Colores (hexadecimales porque Chart.js no resuelve CSS vars)
+            const colorActual = '#e8ff47';   // lima — año actual
+            const colorAnterior = '#47c4ff';   // azul — año anterior
+
+            // Leyenda HTML personalizada
+            const legendEl = document.getElementById('chart-legend');
+            if (legendEl) {
+                const anioActual = new Date().getFullYear();
+                const anioAnterior = anioActual - 1;
+                legendEl.innerHTML = `
+                      <span style="display:flex;align-items:center;gap:6px;">
+                        <span style="width:24px;height:3px;background:${colorActual};
+                                     display:inline-block;border-radius:2px;"></span>
+                        Año actual (${anioActual})
+                      </span>
+                      <span style="display:flex;align-items:center;gap:6px;">
+                        <span style="width:24px;height:3px;background:${colorAnterior};
+                                     display:inline-block;border-radius:2px;
+                                     border-top:2px dashed ${colorAnterior};"></span>
+                        Año anterior (${anioAnterior})
+                      </span>`;
+            }
+
+            // Destruir instancia previa si existe (evita duplicados al recargar)
+            if (window._chartSemanas) window._chartSemanas.destroy();
+
+            window._chartSemanas = new Chart(canvas, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Año actual',
+                            data: dataActual,
+                            borderColor: colorActual,
+                            backgroundColor: colorActual + '18',  // relleno sutil bajo la línea
+                            borderWidth: 2.5,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: colorActual,
+                            tension: 0.35,
+                            fill: false,
+                        },
+                        {
+                            label: 'Año anterior',
+                            data: dataAnterior,
+                            borderColor: colorAnterior,
+                            backgroundColor: colorAnterior + '10',
+                            borderWidth: 2,
+                            borderDash: [6, 4],         // línea punteada para distinguirla
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            pointBackgroundColor: colorAnterior,
+                            tension: 0.35,
+                            fill: false,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',       // tooltip muestra ambas series al mismo tiempo
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { display: false },   // usamos leyenda HTML personalizada
+                        tooltip: {
+                            backgroundColor: '#13161e',
+                            borderColor: '#22263a',
+                            borderWidth: 1,
+                            titleColor: '#e8eaf2',
+                            bodyColor: '#9da3c4',
+                            titleFont: { family: "'DM Mono', monospace", size: 11 },
+                            bodyFont: { family: "'DM Mono', monospace", size: 11 },
+                            padding: 10,
+                            callbacks: {
+                                // Formato de número en el tooltip
+                                label: ctx =>
+                                    ` ${ctx.dataset.label}: ${Number(ctx.parsed.y).toLocaleString('es-MX')} cajas`,
+                            },
+                        },
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: '#22263a',
+                                lineWidth: 0.5,
+                            },
+                            ticks: {
+                                color: '#6b7094',
+                                font: { family: "'DM Mono', monospace", size: 10 },
+                                maxRotation: 45,
+                                autoSkip: false,
+                            },
+                        },
+                        y: {
+                            grid: {
+                                color: '#22263a',
+                                lineWidth: 0.5,
+                            },
+                            ticks: {
+                                color: '#6b7094',
+                                font: { family: "'DM Mono', monospace", size: 10 },
+                                // Separador de miles en el eje Y
+                                callback: v => Number(v).toLocaleString('es-MX'),
+                            },
+                            beginAtZero: true,
+                        },
+                    },
+                },
+            });
+        }
+
+        /* ──────────────────────────────────────────────────────────────
+           DATOS DE EJEMPLO — elimina este bloque cuando uses el handler
+        ────────────────────────────────────────────────────────────── */
+        (function mostrarEjemplo() {
+            // Semana actual aproximada del año
+            const semanaActual = Math.ceil(
+                (new Date() - new Date(new Date().getFullYear(), 0, 1)) / (7 * 86400000)
+            );
+
+            // Genera datos ficticios para las semanas 1 .. semanaActual
+            const datosEjemplo = Array.from({ length: semanaActual }, (_, i) => {
+                const sem = i + 1;
+                // Año anterior: tendencia ascendente + ruido
+                const base = 280 + sem * 8 + Math.round(Math.sin(sem * 0.6) * 60);
+                return {
+                    semana: sem,
+                    anio_anterior: base + Math.round(Math.random() * 40 - 20),
+                    // Año actual: solo hasta semana actual (la última puede ser parcial)
+                    anio_actual: sem < semanaActual
+                        ? base - 30 + Math.round(Math.random() * 50)   // mejora respecto al año ant.
+                        : null,   // semana en curso → sin dato todavía
+                };
+            });
+
+            // Mostrar la gráfica con datos de ejemplo directamente
+            // (cuando uses el handler, llama renderGraficaSemanas(data.comparativoSemanas))
+            renderGraficaSemanas(datosEjemplo);
+            //renderGraficaSemanas(data.comparativoSemanas);
+        })();
+
+</script>
+</body>
+</html>
