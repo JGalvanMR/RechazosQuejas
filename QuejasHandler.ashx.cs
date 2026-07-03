@@ -17,7 +17,7 @@ namespace RechazosQuejas
         // Ajusta Server, Database, User y Password según tu entorno.
         private readonly string _connectionString =
             "Data Source= 192.168.123.6,1433;Initial Catalog=GAB_Irapuato;Connect Timeout=130;User ID=sa; Password = Gabira2026$; MultipleActiveResultSets=True";
-            //"Server=TU_SERVIDOR;Database=TU_BASE_DE_DATOS;User Id=TU_USUARIO;Password=TU_PASSWORD;";
+        //"Server=TU_SERVIDOR;Database=TU_BASE_DE_DATOS;User Id=TU_USUARIO;Password=TU_PASSWORD;";
 
         public void ProcessRequest(HttpContext context)
         {
@@ -290,64 +290,64 @@ namespace RechazosQuejas
                 AND A.que_semana IN (DATEPART(WEEK, GETDATE()), DATEPART(WEEK, GETDATE()) - 1);
                 ";
 
-        //    return $@"
-        //    SELECT
-        //        -- Total semana actual (misma semana que ayer)
-        //        SUM(CASE
-        //            WHEN DATEPART(ISO_WEEK, {emb})
-        //                 = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE()))
-        //             AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
-        //            THEN B.qud_cantrecha ELSE 0 END) AS total_semana_actual,
-        //        -- Total semana anterior
-        //        SUM(CASE
-        //            WHEN DATEPART(ISO_WEEK, {emb})
-        //                 = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
-        //             AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
-        //            THEN B.qud_cantrecha ELSE 0 END) AS total_semana_anterior,
-        //        -- Diferencia absoluta
-        //        ABS(
-        //            SUM(CASE
-        //                WHEN DATEPART(ISO_WEEK, {emb})
-        //                     = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE()))
-        //                 AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
-        //                THEN B.qud_cantrecha ELSE 0 END)
-        //          - SUM(CASE
-        //                WHEN DATEPART(ISO_WEEK, {emb})
-        //                     = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
-        //                 AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
-        //                THEN B.qud_cantrecha ELSE 0 END)
-        //        ) AS diferencia,
-        //        -- Porcentaje de diferencia
-        //        CASE
-        //            WHEN SUM(CASE
-        //                     WHEN DATEPART(ISO_WEEK, {emb})
-        //                          = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
-        //                      AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
-        //                     THEN B.qud_cantrecha ELSE 0 END) = 0 THEN NULL
-        //            ELSE ROUND(
-        //                (
-        //                    CAST(
-        //                        SUM(CASE
-        //                            WHEN DATEPART(ISO_WEEK, {emb})
-        //                                 = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE()))
-        //                             AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
-        //                            THEN B.qud_cantrecha ELSE 0 END)
-        //                      - SUM(CASE
-        //                            WHEN DATEPART(ISO_WEEK, {emb})
-        //                                 = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
-        //                             AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
-        //                            THEN B.qud_cantrecha ELSE 0 END)
-        //                    AS FLOAT)
-        //                  / SUM(CASE
-        //                        WHEN DATEPART(ISO_WEEK, {emb})
-        //                             = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
-        //                         AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
-        //                        THEN B.qud_cantrecha ELSE 0 END)
-        //                ) * 100, 0)
-        //        END AS porcentaje_diferencia
-        //    FROM tb_mstr_quejas A JOIN tb_det_quejas B ON A.que_folio = B.que_folio 
-        //    WHERE A.que_status <> 'C' 
-        //";
+            //    return $@"
+            //    SELECT
+            //        -- Total semana actual (misma semana que ayer)
+            //        SUM(CASE
+            //            WHEN DATEPART(ISO_WEEK, {emb})
+            //                 = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE()))
+            //             AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
+            //            THEN B.qud_cantrecha ELSE 0 END) AS total_semana_actual,
+            //        -- Total semana anterior
+            //        SUM(CASE
+            //            WHEN DATEPART(ISO_WEEK, {emb})
+            //                 = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
+            //             AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
+            //            THEN B.qud_cantrecha ELSE 0 END) AS total_semana_anterior,
+            //        -- Diferencia absoluta
+            //        ABS(
+            //            SUM(CASE
+            //                WHEN DATEPART(ISO_WEEK, {emb})
+            //                     = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE()))
+            //                 AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
+            //                THEN B.qud_cantrecha ELSE 0 END)
+            //          - SUM(CASE
+            //                WHEN DATEPART(ISO_WEEK, {emb})
+            //                     = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
+            //                 AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
+            //                THEN B.qud_cantrecha ELSE 0 END)
+            //        ) AS diferencia,
+            //        -- Porcentaje de diferencia
+            //        CASE
+            //            WHEN SUM(CASE
+            //                     WHEN DATEPART(ISO_WEEK, {emb})
+            //                          = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
+            //                      AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
+            //                     THEN B.qud_cantrecha ELSE 0 END) = 0 THEN NULL
+            //            ELSE ROUND(
+            //                (
+            //                    CAST(
+            //                        SUM(CASE
+            //                            WHEN DATEPART(ISO_WEEK, {emb})
+            //                                 = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE()))
+            //                             AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
+            //                            THEN B.qud_cantrecha ELSE 0 END)
+            //                      - SUM(CASE
+            //                            WHEN DATEPART(ISO_WEEK, {emb})
+            //                                 = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
+            //                             AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
+            //                            THEN B.qud_cantrecha ELSE 0 END)
+            //                    AS FLOAT)
+            //                  / SUM(CASE
+            //                        WHEN DATEPART(ISO_WEEK, {emb})
+            //                             = DATEPART(ISO_WEEK, DATEADD(DAY, -1, GETDATE())) - 1
+            //                         AND YEAR({emb}) = YEAR(DATEADD(DAY, -1, GETDATE()))
+            //                        THEN B.qud_cantrecha ELSE 0 END)
+            //                ) * 100, 0)
+            //        END AS porcentaje_diferencia
+            //    FROM tb_mstr_quejas A JOIN tb_det_quejas B ON A.que_folio = B.que_folio 
+            //    WHERE A.que_status <> 'C' 
+            //";
         }
 
         // ─── SQL: Comparativo anual por semana ────────────────────────────────────
